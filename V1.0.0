@@ -1,0 +1,201 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ChingChongUI"
+screenGui.ResetOnSpawn = true
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 200, 0, 120)
+frame.Position = UDim2.new(0.5, -100, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(139, 139, 139)
+frame.BackgroundTransparency = 0.2
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 8)
+uiCorner.Parent = frame
+
+local label = Instance.new("TextLabel")
+label.Name = "Label"
+label.Text = "Enter speed:"
+label.Size = UDim2.new(1, 0,0.217, 0)
+label.Position = UDim2.new(0, 0, 0, 0)
+label.BackgroundTransparency = 1
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.Font = Enum.Font.FredokaOne
+label.TextScaled = true
+label.TextSize = 18
+label.Parent = frame
+
+local textBox = Instance.new("TextBox")
+textBox.Name = "SpeedTextBox"
+textBox.Size = UDim2.new(0.61, 0,0.242, 0)
+textBox.Position = UDim2.new(0.195, 0,0.375, 0)
+textBox.BackgroundColor3 = Color3.fromRGB(63, 63, 63)
+textBox.BorderSizePixel = 0
+textBox.Text = ""
+textBox.PlaceholderText = "16"
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.Font = Enum.Font.FredokaOne
+textBox.TextScaled = true
+textBox.TextSize = 18
+textBox.Parent = frame
+
+local TextBoxCorner = Instance.new("UICorner")
+TextBoxCorner.CornerRadius = UDim.new(0, 8)
+TextBoxCorner.Parent = textBox
+
+local button = Instance.new("TextButton")
+button.Name = "ApplyButton"
+button.Text = "Apply"
+button.Size = UDim2.new(0.72, 0,0.217, 0)
+button.Position = UDim2.new(0.14, 0,0.683, 0)
+button.BackgroundColor3 = Color3.fromRGB(35, 255, 10)
+button.BorderSizePixel = 0
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Font = Enum.Font.FredokaOne
+button.TextScaled = false
+button.TextSize = 18
+button.Parent = frame
+
+local openCloseButton = Instance.new("TextButton")
+openCloseButton.Name = "CHINGCHONGOPENCLOSE"
+openCloseButton.Parent = screenGui
+openCloseButton.TextScaled = true
+openCloseButton.TextSize = 18
+openCloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+openCloseButton.Font = Enum.Font.FredokaOne
+openCloseButton.BackgroundColor3 = Color3.fromRGB(139, 139, 139)
+openCloseButton.BackgroundTransparency = 0.6
+openCloseButton.BorderSizePixel = 0
+openCloseButton.Text = "Close"
+openCloseButton.Size = UDim2.new(0.042, 0,0.061, 0)
+openCloseButton.Position = UDim2.new(0.945, 0,0.921, 0)
+
+-- Add corner radius to Button
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 8)
+buttonCorner.Parent = button
+
+local uiStrokeButton = Instance.new("UIStroke")
+uiStrokeButton.Thickness = 2.2
+uiStrokeButton.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+uiStrokeButton.Parent = button
+
+local uiStrokeTextBox = Instance.new("UIStroke")
+uiStrokeTextBox.Thickness = 2.2
+uiStrokeTextBox.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+uiStrokeTextBox.Parent = textBox
+
+local uiStrokeLabel = Instance.new("UIStroke")
+uiStrokeLabel.Thickness = 2.2
+uiStrokeLabel.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+uiStrokeLabel.Parent = label
+
+local openCloseButtonUiStroke = Instance.new("UIStroke")
+openCloseButtonUiStroke.Thickness = 2.2
+openCloseButtonUiStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+openCloseButtonUiStroke.Parent = openCloseButton
+
+local openCloseButtonCorner = Instance.new("UICorner")
+openCloseButtonCorner.CornerRadius = UDim.new(4, 5)
+openCloseButtonCorner.Parent = openCloseButton
+
+local UserInputService = game:GetService("UserInputService")
+
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+local ocDragging = false
+local ocDragInput
+local ocDragStart
+local ocStartPos
+
+local function updateOC(input)
+	local delta = input.Position - ocDragStart
+	openCloseButton.Position = UDim2.new(ocStartPos.X.Scale, ocStartPos.X.Offset + delta.X, ocStartPos.Y.Scale, ocStartPos.Y.Offset + delta.Y)
+end
+
+openCloseButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		ocDragging = true
+		ocDragStart = input.Position
+		ocStartPos = openCloseButton.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				ocDragging = false
+			end
+		end)
+	end
+end)
+
+openCloseButton.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		ocDragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == ocDragInput and ocDragging then
+		updateOC(input)
+	end
+end)
+
+button.MouseButton1Click:Connect(function()
+	local speed = tonumber(textBox.Text)
+	if speed and speed > 0 then
+		humanoid.WalkSpeed = speed
+		print("Speed set to: " .. speed)
+	else
+		print("Invalid speed entered!")
+	end
+end)
+
+openCloseButton.MouseButton1Click:Connect(function()
+	if frame.Visible == true then
+		frame.Visible = false
+		openCloseButton.Text = "Open"
+	else
+		frame.Visible = true
+		openCloseButton.Text = "Close"
+	end
+end)
